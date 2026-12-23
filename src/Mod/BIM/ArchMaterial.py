@@ -223,6 +223,19 @@ class _ArchMaterial:
                 QT_TRANSLATE_NOOP("App::Property", "The transparency value of this material"),
                 locked=True,
             )
+        if not "Priority" in obj.PropertiesList:
+            obj.addProperty(
+                "App::PropertyPercent",
+                "Priority",
+                "Material",
+                QT_TRANSLATE_NOOP(
+                    "App::Property",
+                    "The priority of this material, from 0 to 100, used to decide which"
+                    " material prevails where components made of different materials meet."
+                    " Same name and range as IfcMaterialLayer.Priority. Not used yet",
+                ),
+                locked=True,
+            )
         if not "Color" in obj.PropertiesList:
             obj.addProperty(
                 "App::PropertyColor",

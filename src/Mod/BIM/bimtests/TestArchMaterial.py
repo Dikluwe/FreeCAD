@@ -34,6 +34,34 @@ class TestArchMaterial(TestArchBase.TestArchBase):
         self.assertIsNotNone(material, "makeMaterial failed to create a material object.")
         self.assertEqual(material.Label, "TestMaterial", "Material label is incorrect.")
 
+    def test_material_priority_property(self):
+        """Material has a Priority property, 0..100, that defaults to 0."""
+        self.printTestMessage("Testing Material Priority property")
+
+        material = Arch.makeMaterial(name="TestMaterial")
+        self.assertIn("Priority", material.PropertiesList)
+        self.assertEqual(material.getTypeIdOfProperty("Priority"), "App::PropertyPercent")
+        self.assertEqual(material.Priority, 0, "Priority should default to 0.")
+        material.Priority = 80
+        self.assertEqual(material.Priority, 80)
+        material.Priority = 101
+        self.assertEqual(material.Priority, 100, "Priority should be clamped to 100.")
+        material.Priority = -5
+        self.assertEqual(material.Priority, 0, "Priority should be clamped to 0.")
+
+    def test_material_priority_property_migration(self):
+        """A material saved before Priority existed gains it, at 0, when restored."""
+        self.printTestMessage("Testing Material Priority migration")
+
+        import ArchMaterial
+
+        # An object as saved by a version without the Priority property.
+        obj = self.document.addObject("App::MaterialObjectPython", "OldMaterial")
+        self.assertNotIn("Priority", obj.PropertiesList)
+        ArchMaterial._ArchMaterial(obj)  # same code path as onDocumentRestored
+        self.assertIn("Priority", obj.PropertiesList)
+        self.assertEqual(obj.Priority, 0)
+
     def test_makeMultiMaterial(self):
         """Test the makeMultiMaterial function."""
         operation = "Testing makeMultiMaterial function"
